@@ -4,23 +4,74 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E3K0FDN97Y5T16
+
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-02T02:22:37.147000+00:00 2026/12/02/[$LATEST]a0bf4b0ad6f74fa49ffb69e0349284fe Using model: us.amazon.nova-lite-v1:0
+2026-12-02T02:22:40.512000+00:00 2026/12/02/[$LATEST]a0bf4b0ad6f74fa49ffb69e0349284fe Bedrock response: {"output": {"message": {"content": [{"text": "クラウドとは、インターネットを通じて共有されるコンピューターのリソースやサービスを指します。クラウドコンピューティングとも呼ばれ、様々な形態がありますが、一般的には以下のような特徴があります：\n\n1. **オンデマンドの自己サービス**：ユーザーは必要な時にインターネットを通じてサービスを利用でき、必要な分だけを利用できます。\n\n2. **幅広いネットワークアクセス**：クラウドサービスは、様々なデバイスや場所からアクセス可能です。\n\n3. **リソースのプーリング**：サービス提供者は、複数のユーザーのリソースを複数の物理的なサーバーやストレージプールに分散させ、ユーザーはそれを選択できます。\n\n4. **迅速なElasticity（弾力性）**：サービスの提供は、ユーザーの需要に応じて自動的に拡張または縮小できます。\n\n5. **測定サービス**：サービスの使用量は監視され、透明性があり、使用量に基づいて課金されることが多い。\n\nクラウドサービスは大きく分けて3つの形態に分かれています：\n\n1. **IaaS（Infrastructure as a Service）**：仮想化されたコンピューティングリソース（サーバー、ストレージ、ネットワークなど）を提供します。ユーザーはオペレーティングシステムやアプリケーションを自分で管理します。\n\n2. **PaaS（Platform as a Service）**：開発プラットフォームや開発ツールを提供し、ユーザーはアプリケーションの開発やデプロイに集中できます。\n\n3. **SaaS（Software as a Service）**：アプリケーション自体を提供し、ユーザーはインターネットを通じてアプリケーションを使用します（例：Google Workspace、Microsoft 365など）。\n\nクラウドは、柔軟性、コスト削減、拡張性などの利点から多くの企業や個人に利用されています。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 385, "totalTokens": 392, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T02:22:40.528000+00:00 2026/12/02/[$LATEST]a0bf4b0ad6f74fa49ffb69e0349284fe REPORT RequestId: a7ce5c09-998d-47e2-8270-48f99a3e4d8a    Duration: 5181.08 ms    Billed Duration: 5535 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 353.41 ms
 ```
 
 - 気づき・疑問：
+  - 入力7トークンに対して、出力は385トークン（約55倍）。 出力の単価は入力の4倍なので、費用のほとんどは「回答の長さ」で決まる
+  - 1回の回答に約5秒。 講義の「同時に処理中の数 ＝ 到着数 × 応答時間」で考えると、毎秒2件の質問なら常に約10件を同時処理している計算となる
 
 ## 宿題
 
@@ -29,7 +80,29 @@
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+  - 動作：2026-12-02T02:22:37（UTC）、モデル Nova Lite、入力：7・出力：385トークン、実行時間 約5.2秒
+  - 公開範囲：画面URLは誰でも開けるが、ログインできるのは allowed_emails の1人だけ。サインアップ不可。ログインなしでAPIを呼ぶと401
+
+  - 構成：
+    | 役割 | AWSのサービス | 主なリソース |
+    |---|---|---|
+    | 画面の配信（CDN） | CloudFront | aws_cloudfront_distribution.website |
+    | 画面ファイルの保存 | S3 | aws_s3_bucket.website、aws_s3_object.* |
+    | 利用者の認証 | Cognito | aws_cognito_user_pool.chatbot、aws_cognito_user.allowed[0] |
+    | APIの入口 | API Gateway | aws_api_gateway_rest_api.chatbot、aws_api_gateway_authorizer.cognito |
+    | アプリの処理 | Lambda | aws_lambda_function.chat |
+    | 回答の生成（権限） | Bedrock ＋ IAM | aws_iam_role_policy.chat_lambda_bedrock |
+    | ログ | CloudWatch Logs | aws_cloudwatch_log_group.chat_lambda |
+
+  - 月額試算：1.86 USD／月
+      - 【範囲】Bedrockの推論費用のみとする。Lambda・API Gateway・CloudFront・S3・CloudWatch Logsの費用は含まない
+      - 【前提】月あたりの問合せ件数:20,000回（50人×20回×20日）
+      - 【前提】100万トークンあたりの単価：入力 0.06 USD・出力 0.24 USD（バージニア北部・地理的クロスリージョン・Standard、2026-12-02確認）
+      - 【計算式】20,000回 ×（7 × 0.06 ＋ 385 × 0.24）÷ 1,000,000 ≒ 1.86 USD／月
+        → 費用の99.5%以上を出力が占めているので、出力の長さを制御する工夫をすることでコストの抑止が見込まれる
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+
 - 気づき・疑問：
 
 ### 実装 の記録
